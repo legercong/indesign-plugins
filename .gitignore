@@ -1,0 +1,11 @@
+# InDesign / ExtendScript 本地调试产物
+*.indd
+*.inc
+*.bak
+Thumbs.db
+.DS_Store
+
+# 构建/校验临时文件
+*.log
+node_modules/
+__pycache__/
