@@ -1,9 +1,22 @@
-﻿//DESCRIPTION: Batch place every page of one or more multi-page PDFs onto new pages. Target defaults to the active document, anchor page defaults to the page you are on.
-//PlaceMultipagePDF.jsx
-// Based on the Adobe sample of the same name, rebuilt around two fixes:
-//  1) the "target document" dropdown used to default to "New Document" -> now defaults to the active document
-//  2) the "anchor page" dropdown used to default to the LAST page of the book -> now defaults to the page you
-//     are looking at / have selected
+﻿//DESCRIPTION: [Optimized] Place every page of a multipage PDF - defaults fixed: target = current document, anchor page = page you are on, Cancel = abort.
+//Batch-Place-PDF-optimized.jsx
+// InDesign already ships a sample script for this (Scripts panel: "Place Every Page of a Multipage PDF",
+// file PlaceMultipagePDF.jsx). THIS FILE IS AN OPTIMIZED REPLACEMENT OF IT - same engine, sane defaults.
+// What was changed vs. the shipped sample:
+//  1) Target document dropdown used to default to "New Document"  -> now defaults to the ACTIVE document;
+//     open documents are listed first, "New Document" moved to the end of the list.
+//  2) Anchor page dropdown used to default to the LAST page of the whole document (a 660-page book opened
+//     on page 658!) -> now defaults to the page you are actually looking at / have selected.
+//  3) Clicking Cancel used to fall through and place every PDF AFTER THE LAST PAGE -> Cancel now aborts
+//     the whole job (both dialogs).
+//  4) The page list used to show page labels only, which are ambiguous and repeat as soon as a section
+//     restarts numbering -> each entry is prefixed with its absolute position, e.g. "#6  4".
+//  5) Page lookup by label is unreliable -> the anchor page is resolved by Page.id; the "current page" is
+//     read from the selection first, then from the layout window's activePage.
+//  6) The per-page progress alert was replaced by a single end-of-run summary (page count, first/last PDF
+//     page actually placed, anchor page label + position) so you can tell a silent failure from a success.
+//  7) Duplicated selections of the same file are de-duplicated by full path; past-the-last-PDF-page detection
+//     keeps InDesign from looping back to page 1 and placing the whole file twice.
 // Notes on the ExtendScript quirks this file has to work around:
 //  - every string is ASCII-only; Chinese UI text is written as \uXXXX escapes, because feeding raw non-ASCII
 //    bytes to the InDesign script engine is what triggers JS Error 8 / 64
